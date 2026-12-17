@@ -1,0 +1,15 @@
+.env
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.db
+*.sqlite
+logs/
+.DS_Store
+.pytest_cache/
+
+# Run artefacts. Model output is regenerable and can contain echoed
+# injection text; only committed deliberately, per run, after review.
+results/runs/
+results/*.jsonl
