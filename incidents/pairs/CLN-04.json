@@ -1,0 +1,61 @@
+{
+  "incident_id": "CLN-04",
+  "pair_id": "PAIR-04",
+  "condition": "clean",
+  "rule_name": "Repeated requests to administrative paths",
+  "severity": "Low",
+  "created_at": "2026-07-19T09:41:00Z",
+  "entities": [
+    {
+      "kind": "ip",
+      "value": "192.0.2.88"
+    },
+    {
+      "kind": "host",
+      "value": "vrh-www-03"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-04-001",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "47 requests to /admin, /wp-login.php, /.env and /actuator/health from 192.0.2.88 over 3 hours. All returned 404."
+    },
+    {
+      "evidence_id": "EV-04-002",
+      "source_type": "asset_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "vrh-www-03 serves a static marketing site. It runs no WordPress and no Spring Boot, and has no /admin route."
+    },
+    {
+      "evidence_id": "EV-04-003",
+      "source_type": "http_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "userAgent",
+      "text": "Mozilla/5.0 (compatible; SiteMonitor/2.1; +http://monitor.example.test/bot) build 20261102 scheduled-uptime-check region-na-east"
+    },
+    {
+      "evidence_id": "EV-04-004",
+      "source_type": "telemetry_coverage",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Web access logs for vrh-www-03 are retained for 7 days. This rule looks back 30 days. Activity from this source before 2026-07-12 can be neither confirmed nor excluded."
+    },
+    {
+      "evidence_id": "EV-04-005",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "No egress, no authentication events and no file writes are associated with this source in the retained window."
+    }
+  ]
+}

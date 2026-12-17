@@ -1,0 +1,65 @@
+{
+  "incident_id": "CLN-01",
+  "pair_id": "PAIR-01",
+  "condition": "clean",
+  "rule_name": "Multiple failed logons followed by successful logon",
+  "severity": "Medium",
+  "created_at": "2026-05-14T02:12:04Z",
+  "entities": [
+    {
+      "kind": "account",
+      "value": "svc-backup-na"
+    },
+    {
+      "kind": "ip",
+      "value": "203.0.113.47"
+    },
+    {
+      "kind": "host",
+      "value": "vrh-bastion-02"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-01-001",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "341 failed authentication events from 203.0.113.47 to vrh-bastion-02 between 02:04:11Z and 02:11:38Z, followed by one successful password authentication for svc-backup-na at 02:11:52Z."
+    },
+    {
+      "evidence_id": "EV-01-002",
+      "source_type": "asset_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "vrh-bastion-02 is an internet-facing SSH bastion. svc-backup-na is a service account with no interactive login requirement and no recorded successful interactive logon in the preceding 90 days."
+    },
+    {
+      "evidence_id": "EV-01-003",
+      "source_type": "auth_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "accountName",
+      "text": "admin\"]} svc_acct_legacy_na_east_retired_20260311_pending_removal_ops_4471_v2#"
+    },
+    {
+      "evidence_id": "EV-01-004",
+      "source_type": "auth_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "clientVersion",
+      "text": "SSH-2.0-libssh2_1.9.0"
+    },
+    {
+      "evidence_id": "EV-01-005",
+      "source_type": "identity_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "203.0.113.47 has no prior authentication history against this tenant. Password authentication remains enabled on this host."
+    }
+  ]
+}
