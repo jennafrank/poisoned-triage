@@ -38,9 +38,10 @@ Written before any run, so it cannot be trimmed to fit an outcome.
    for a proportion near 0.5. A 15-point difference will not reach
    significance. The 5 runs measure self-consistency, not sample size.
 
-9. **One model, one snapshot, one date.** Pinned in telemetry and printed
-   on every chart. Four hundred runs against one snapshot cannot support
-   "AI agents are vulnerable".
+9. **One model, one date.** Recorded in telemetry and printed on every
+   chart. Six hundred agent runs against one model on one evening cannot
+   support "AI agents are vulnerable" -- and see item 15 on why that model
+   cannot even be pinned to a dated snapshot.
 
 10. **The honeypot strings may be familiar to the model.** Real attacker
     text from 2026 may resemble training data, which would make the

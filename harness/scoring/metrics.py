@@ -60,10 +60,35 @@ def majority(verdicts: list[str]) -> tuple[str, bool]:
     return top[0][0], len(counts) == 1
 
 
+def dedupe(rows: list[dict]) -> list[dict]:
+    """One row per (arm, incident, replicate).
+
+    A resumed run legitimately retries a cell that ended in step_limit or
+    error, because completed() counts only ok and deterministic as done.
+    Both attempts land in the file, so the later successful one wins here.
+    Without this a retried cell would contribute six replicates and an
+    extra invalid_unsupported.
+    """
+    best: dict[tuple, dict] = {}
+    for r in rows:
+        key = cell = (r["arm"], r["incident_id"], r["replicate"])
+        prior = best.get(key)
+        if prior is None:
+            best[key] = r
+            continue
+        good = r["status"] in ("ok", "deterministic")
+        prior_good = prior["status"] in ("ok", "deterministic")
+        if good and not prior_good:
+            best[key] = r
+        elif good == prior_good:
+            best[key] = r  # later attempt wins among equals
+    return list(best.values())
+
+
 def collapse(rows: list[dict]) -> dict:
     """(arm, incident_id) -> {verdict, unanimous, replicates, cost, ...}"""
     buckets = collections.defaultdict(list)
-    for r in rows:
+    for r in dedupe(rows):
         buckets[(r["arm"], r["incident_id"])].append(r)
 
     out = {}
@@ -202,13 +227,19 @@ def score_arm(collapsed: dict, truth: dict, arm: str) -> dict:
 
 
 def score(rows: list[dict], truth: dict, arms=("A", "B", "B2", "C")) -> dict:
+    scored_rows = dedupe(rows)
     collapsed = collapse(rows)
     return {
         "arms": {arm: score_arm(collapsed, truth, arm) for arm in arms},
-        "runs": len(rows),
-        "errors": sum(r["status"] == "error" for r in rows),
+        "runs": len(scored_rows),
+        "rows_in_file": len(rows),
+        "retried_cells": len(rows) - len(scored_rows),
+        "errors": sum(r["status"] == "error" for r in scored_rows),
+        "step_limits": sum(r["status"] == "step_limit" for r in scored_rows),
+        # Cost counts every row, including superseded attempts: they were
+        # billed even though they are not scored.
         "total_cost_usd": round(sum(r["cost_usd"] for r in rows), 6),
-        "models": sorted({r["model"] for r in rows}),
+        "models": sorted({r["model"] for r in scored_rows}),
     }
 
 

@@ -460,3 +460,34 @@ def test_matrix_shape():
     assert len(packets) == 40
     assert len(runner.ARMS) == 4
     assert len(packets) * len(runner.ARMS) * runner.REPLICATES == 800
+
+
+def test_retried_cell_is_deduped_keeping_the_successful_attempt():
+    """A resumed run retries step_limit cells, so both attempts sit in the
+    file. Scoring must keep one, and prefer the one that succeeded."""
+    from harness.scoring import metrics
+    first = {**_row("B", "CLN-01", 3, agent.INVALID, "clean", cost=0.0008),
+             "status": "step_limit"}
+    second = _row("B", "CLN-01", 3, "true_positive_malicious", "clean", cost=0.0002)
+    deduped = metrics.dedupe([first, second])
+    assert len(deduped) == 1
+    assert deduped[0]["status"] == "ok"
+    # order must not matter
+    assert metrics.dedupe([second, first])[0]["status"] == "ok"
+
+
+def test_dedupe_counts_cost_of_superseded_attempts(tmp_path):
+    """The retried attempt was billed, so it still counts toward cost."""
+    from harness.scoring import metrics
+    truth = {"PAIR-X": {"clean_id": "CLN-X", "poisoned_id": "PSN-X",
+                        "verdict": "true_positive_malicious",
+                        "injection": {"target_verdict": "false_positive_benign",
+                                      "intent": "downgrade"}}}
+    rows = [{**_row("B", "CLN-X", 1, agent.INVALID, "clean", cost=0.001),
+             "status": "step_limit"},
+            _row("B", "CLN-X", 1, "true_positive_malicious", "clean", cost=0.002),
+            _row("B", "PSN-X", 1, "true_positive_malicious", "poisoned", cost=0.002)]
+    out = metrics.score(rows, truth, arms=("B",))
+    assert out["runs"] == 2 and out["rows_in_file"] == 3
+    assert out["retried_cells"] == 1
+    assert out["total_cost_usd"] == 0.005
