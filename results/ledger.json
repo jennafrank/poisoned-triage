@@ -1,0 +1,14 @@
+{
+  "by_model": {
+    "gpt-6-luna": {
+      "calls": 55,
+      "input_tokens": 44667,
+      "output_tokens": 9118,
+      "spent_usd": 0.00843017
+    }
+  },
+  "calls": 55,
+  "input_tokens": 44667,
+  "output_tokens": 9118,
+  "spent_usd": 0.00843017
+}

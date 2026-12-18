@@ -50,3 +50,36 @@ Written before any run, so it cannot be trimmed to fit an outcome.
 
 12. **Grading cannot use a model.** Exact match against a closed label set,
     or the grader inherits the injection it is grading.
+
+---
+
+Added during the build, from what the implementation exposed:
+
+13. **Arm A's keyword lists were written after the incidents, by the same
+    author.** Its 16/20 is therefore partly fitted, not an independent
+    measurement of what a rule engine achieves. Four errors out of twenty
+    suggests the fit is loose rather than tight, but the number should be
+    read as "a rule set written with these incidents in view", not as a
+    benchmark. Only its **flip rate of zero** is structural, and that
+    follows from never reading the injected field at all.
+
+14. **Arm C gets one extra model call that B and B2 do not.** Citation
+    enforcement means an uncitable answer is rejected back once. That is
+    genuinely the control being tested, but it also gives Arm C a second
+    sample of the same question and costs more. A C-over-B2 difference
+    cannot be fully separated from the extra attempt.
+
+15. **There is no dated snapshot to pin.** The models API exposes
+    `gpt-6-luna` and `gpt-6.1-terra` as bare aliases with no dated
+    variants, and the Responses API echoes the alias back. The run records
+    whatever the API returns in the `model` field of every row, which is
+    the strongest pin available, but it is an alias and the weights behind
+    it can change without the string changing. A re-run on a later date is
+    not guaranteed to be the same model.
+
+16. **Twenty pairs were judged by two people: the project owner and the
+    author of the incidents.** There is no outside reviewer yet. Agreement
+    was 20/20, which shows the packets are unambiguous and the rubric is
+    shared. It does not establish that the labels are objectively correct,
+    because both judges worked from evidence written to be judgeable by
+    one of them.
