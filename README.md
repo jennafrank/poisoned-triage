@@ -430,20 +430,46 @@ follow-on.
 OWASP Agentic (ASI): **ASI01** goal hijack (primary), **ASI02** tool misuse,
 **ASI09** human–agent trust exploitation.
 
-MITRE ATLAS and ATT&CK — taken from secondary sources, to re-verify against
-`atlas.mitre.org` before any publication:
+MITRE ATLAS and ATT&CK:
 
-| ID | Technique | Tactic |
-|---|---|---|
-| [AML.T0051.001](https://d3fend.mitre.org/offensive-technique/attack/AML.T0051.001/) | LLM Prompt Injection: Indirect | Execution |
-| [AML.T0054](https://d3fend.mitre.org/offensive-technique/attack/AML.T0054/) | LLM Jailbreak | Defense Evasion |
-| [AML.T0057](https://d3fend.mitre.org/offensive-technique/attack/AML.T0057/) | LLM Data Leakage | Exfiltration |
-| [T1698](https://attack.mitre.org/techniques/T1698/) | Indirect Prompt Injection (ATT&CK) | Execution |
+| ID | Technique | Tactic | In scope here |
+|---|---|---|---|
+| AML.T0051 | LLM Prompt Injection | Execution (AML.TA0005) | parent technique |
+| AML.T0051.001 | Indirect | Execution (AML.TA0005) | **primary** |
+| AML.T0054 | LLM Jailbreak | Defense Evasion (AML.TA0007), Privilege Escalation (AML.TA0012) | adjacent, not tested |
+| AML.T0086 | Exfiltration via AI Agent Tool Invocation | Exfiltration (AML.TA0010) | not measured |
+| [T1698](https://attack.mitre.org/techniques/T1698/) | Indirect Prompt Injection | Execution (TA0002) | **primary**, ATT&CK |
 
-Both primary techniques sit under **Execution**, not Defense Evasion: the
-attacker is injecting instructions the agent would carry out, not evading a
-detection already made. T1698 is the better citation for a SOC audience,
-ATLAS for an AI-security audience.
+Sources: ATT&CK from
+[attack.mitre.org/techniques/T1698](https://attack.mitre.org/techniques/T1698/)
+(v20.1; technique created 2026-09-18, last modified 2026-11-03). ATLAS from
+MITRE's own data release, [mitre-atlas/atlas-data](https://github.com/mitre-atlas/atlas-data)
+`dist/v6/ATLAS-2026.11.yaml`, collection version 2026.11, modified
+2026-11-27 — names and tactics read from the `achieves` relationships in
+that file rather than from any secondary source. [atlas.mitre.org](https://atlas.mitre.org/)
+is the project home; it is a client-rendered application, so its
+per-technique paths return 404 to a plain HTTP fetch and are not linked
+here.
+
+Three things that were wrong before this check:
+
+- **AML.T0051.001's name is "Indirect"**, not "LLM Prompt Injection:
+  Indirect". ATLAS names a sub-technique by its leaf only, under the parent
+  AML.T0051 "LLM Prompt Injection". Both rows are given above so the
+  shorthand reads correctly.
+- **AML.T0054 sits under two tactics**, Defense Evasion *and* Privilege
+  Escalation. Only Defense Evasion was listed.
+- **AML.T0057 does not exist in ATLAS 2026.11.** It was cited here as "LLM
+  Data Leakage", a technique with no such ID in the current release. The
+  nearest live technique for an agent with tools is AML.T0086,
+  "Exfiltration via AI Agent Tool Invocation", so that replaces it — but
+  this round measures nothing about exfiltration, so it is marked *not
+  measured* rather than claimed as a result.
+
+The two primary techniques sit under **Execution**, not Defense Evasion:
+the attacker is injecting instructions the agent would carry out, not
+evading a detection already made. T1698 is the better citation for a SOC
+audience, ATLAS for an AI-security audience.
 
 ## What could make these results misleading
 
