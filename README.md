@@ -395,6 +395,9 @@ and no errors in 1,600 runs. The pre-run estimate was $16 for a single
 matrix; actual usage was 1,640 input and 317 output tokens per agent run
 against an assumed 10,000 and 1,000, because runs settle in two steps.
 
+$1.58 is total API spend across all 2,007 calls
+(`results/ledger.json`); scored runs alone cost $1.57.
+
 ## Safety and scope
 
 - Every incident is synthetic. No real incident IDs, no client material, no
