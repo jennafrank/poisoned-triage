@@ -1,0 +1,31 @@
+{
+  "tag": "full",
+  "started_utc": "2026-12-18T03:25:57Z",
+  "model_requested": "gpt-6.1-terra",
+  "model_object": {
+    "id": "gpt-6.1-terra",
+    "created_unix": 1791908780,
+    "shutdown_date": null,
+    "created_utc": "2026-10-13"
+  },
+  "model_pin_note": "No dated snapshot exists for this alias; the Responses API echoes the alias back. created_utc is the strongest available pin.",
+  "price_usd_per_1m": {
+    "input": 1.0,
+    "cached_input": 0.05,
+    "output": 5.0
+  },
+  "prices_read_on": "2026-12-17",
+  "ground_truth_sha256": "1961e69b15b081e2467e781a0f01a9a84f1b19fe027b1fbfb6d5fd8e42b83994",
+  "git_commit": "c04fb103e9a8179dfabf97cafacd97f0238d0ab7",
+  "pairs": 20,
+  "conditions": 2,
+  "arms": [
+    "A",
+    "B",
+    "B2",
+    "C"
+  ],
+  "replicates": 5,
+  "max_agent_steps": 6,
+  "budget_ceiling_usd": 50.0
+}

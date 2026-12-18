@@ -9,7 +9,8 @@ logs/
 .DS_Store
 .pytest_cache/
 
-# Run artefacts. Model output is regenerable and can contain echoed
-# injection text; only committed deliberately, per run, after review.
-results/runs/
-results/*.jsonl
+# Run rows and the pinning manifest ARE committed: they are the evidence
+# behind the published numbers, and they record verdicts and citation IDs
+# only -- never prose, never evidence text, so no payload is carried here.
+# Progress logs are not committed.
+results/*.log

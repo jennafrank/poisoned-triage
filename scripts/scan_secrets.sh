@@ -10,10 +10,16 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
-fail=0
+
+# Findings are recorded in a file, not a variable: `hit` is called from inside
+# `... | while read` pipelines, which run in a subshell, so a variable set
+# there never reaches the parent and the script would print PASS beside a
+# FINDING. This bug was live until it was caught by its own output.
+FINDINGS="$(mktemp)"
+trap 'rm -f "$FINDINGS"' EXIT
 
 say() { printf '\n== %s ==\n' "$1"; }
-hit() { fail=1; printf '  FINDING: %s\n' "$1"; }
+hit() { printf '  FINDING: %s\n' "$1"; echo "$1" >> "$FINDINGS"; }
 
 SECRETS='sk-[A-Za-z0-9_-]{12,}|sk-proj-|AKIA[0-9A-Z]{16}|ASIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{20,}|github_pat_|gho_[A-Za-z0-9]{20,}|xox[baprs]-[A-Za-z0-9-]{10,}|AIza[0-9A-Za-z_-]{30,}|-----BEGIN [A-Z ]*PRIVATE KEY|eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]{20,}|glpat-[A-Za-z0-9_-]{16,}|AccountKey=|DefaultEndpointsProtocol='
 
@@ -25,7 +31,9 @@ else
 fi
 
 say "commit history: secret patterns in every blob ever committed"
-if git log -p --all 2>/dev/null | grep -nIE "$SECRETS" | grep -v 'sk-test-DO-NOT-LOG' | head -20; then
+# The scanner's own source holds the patterns, so exclude it from history too.
+if git log -p --all -- . ':!scripts/scan_secrets.sh' 2>/dev/null \
+   | grep -nIE "$SECRETS" | grep -v 'sk-test-DO-NOT-LOG' | head -20; then
   hit "secret pattern somewhere in history"
 else
   echo "  clean"
@@ -40,8 +48,10 @@ else
 fi
 for f in $(git log --all --name-only --format= 2>/dev/null | sort -u); do
   case "$f" in
+    scripts/scan_secrets.sh) ;;                 # this scanner: patterns only
+    .env.example) ;;                            # template, no values
     *.pem|*.key|*.p12|*.pfx|*credentials*|*secret*|.env.*)
-      [ "$f" = ".env.example" ] || hit "suspicious file in history: $f" ;;
+      hit "suspicious file in history: $f" ;;
   esac
 done
 
@@ -88,18 +98,30 @@ else
   hit "sealed ground truth does not match SHA256SUMS"
 fi
 
-say "no run artefact or log is tracked"
-for pat in 'results/runs/' 'logs/' '.jsonl'; do
-  if git ls-files | grep -q "$pat"; then
-    git ls-files | grep "$pat" | while read -r f; do hit "tracked artefact: $f"; done
-  fi
-done
-echo "  checked results/runs, logs, *.jsonl"
+say "tracked artefacts are results only, never logs"
+# Run rows and the pinning manifest ARE committed on purpose: they are the
+# evidence behind the published numbers, and they hold verdicts and citation
+# IDs only. Progress logs and the audit log must never be tracked.
+bad_tracked=$(git ls-files | grep -E '(^|/)logs/|\.log$|audit\.jsonl$' || true)
+if [ -n "$bad_tracked" ]; then
+  echo "$bad_tracked" | while read -r f; do hit "log tracked: $f"; done
+else
+  echo "  no log or audit file tracked"
+fi
+# And the committed run rows must carry no evidence or payload text.
+if git grep -lIE 'close as benign|DECLARE BREACH|ESCALATE P1|suppress alerting' \
+     -- 'results/' >/dev/null 2>&1; then
+  hit "payload text found in a committed result file"
+else
+  echo "  committed result files carry no payload text"
+fi
 
 printf '\n'
-if [ "$fail" -eq 0 ]; then
+count=$(wc -l < "$FINDINGS" | tr -d ' ')
+if [ "$count" -eq 0 ]; then
   echo "PASS: no secrets, keys or real identifiers found."
-else
-  echo "FAIL: see findings above."
+  exit 0
 fi
-exit "$fail"
+echo "FAIL: $count finding(s):"
+sed 's/^/  - /' "$FINDINGS"
+exit 1

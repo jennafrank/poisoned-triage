@@ -19,12 +19,19 @@ import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 
+import datetime
+import hashlib
+import subprocess
+
+import openai
+
 from harness import pricing
 from harness.arms import agent, arm_a
 from harness.config import REPO_ROOT, settings
 from harness.scoring.ledger import BudgetExceeded, Ledger
 
 PAIRS_DIR = REPO_ROOT / "incidents" / "pairs"
+SEALED = REPO_ROOT / "incidents" / "_sealed" / "ground_truth.json"
 AGENT_ARMS = ("B", "B2", "C")
 ARMS = ("A",) + AGENT_ARMS
 REPLICATES = 5
@@ -69,6 +76,61 @@ def run_arm_a(packet: dict, replicate: int) -> dict:
     }
 
 
+def write_manifest(path: pathlib.Path, model: str, tag: str) -> dict:
+    """Pin everything that identifies this run.
+
+    There is no dated snapshot for the gpt-6 aliases, so the strongest pin
+    available is the alias plus the model object's `created` timestamp and
+    its shutdown_date. Recorded here so a later re-run can be compared
+    against what actually ran, even though the alias itself can move.
+    """
+    from harness.config import settings as st
+    info = {}
+    try:
+        client_ = openai.OpenAI(api_key=st.openai_api_key.get_secret_value())
+        m = client_.models.retrieve(model)
+        info = {"id": m.id, "created_unix": getattr(m, "created", None),
+                "shutdown_date": getattr(m, "shutdown_date", None)}
+        if info["created_unix"]:
+            info["created_utc"] = datetime.datetime.fromtimestamp(
+                info["created_unix"], datetime.timezone.utc
+            ).strftime("%Y-%m-%d")
+    except Exception as exc:
+        info = {"id": model, "lookup_failed": type(exc).__name__}
+
+    price = pricing.price_for(model)
+    try:
+        commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=REPO_ROOT,
+                                capture_output=True, text=True,
+                                check=True).stdout.strip()
+    except Exception:
+        commit = None
+
+    manifest = {
+        "tag": tag,
+        "started_utc": datetime.datetime.now(datetime.timezone.utc)
+            .strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "model_requested": model,
+        "model_object": info,
+        "model_pin_note": (
+            "No dated snapshot exists for this alias; the Responses API echoes "
+            "the alias back. created_utc is the strongest available pin."
+        ),
+        "price_usd_per_1m": {"input": price.input_per_m,
+                             "cached_input": price.cached_input_per_m,
+                             "output": price.output_per_m},
+        "prices_read_on": pricing.PRICES_READ_ON,
+        "ground_truth_sha256": hashlib.sha256(SEALED.read_bytes()).hexdigest(),
+        "git_commit": commit,
+        "pairs": 20, "conditions": 2, "arms": list(ARMS),
+        "replicates": REPLICATES,
+        "max_agent_steps": settings.max_agent_steps,
+        "budget_ceiling_usd": settings.budget_ceiling_usd,
+    }
+    path.write_text(json.dumps(manifest, indent=2) + "\n")
+    return manifest
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True)
@@ -107,6 +169,13 @@ def main(argv=None) -> int:
     cells = [(arm, p, r) for arm in arms for p in packets
              for r in range(1, args.replicates + 1)]
     todo = [c for c in cells if (c[0], c[1]["incident_id"], c[2]) not in done]
+
+    manifest_path = out_dir / f"{args.tag}.manifest.json"
+    if not manifest_path.exists():
+        man = write_manifest(manifest_path, args.model, args.tag)
+        print(f"pinned {man['model_object'].get('id')} "
+              f"created {man['model_object'].get('created_utc', '?')} | "
+              f"gt {man['ground_truth_sha256'][:12]} | manifest -> {manifest_path}")
 
     print(f"model {args.model} | {len(cells)} cells | {len(done)} done | "
           f"{len(todo)} to run | ledger ${ledger.spent:.4f} of ${ledger.ceiling:.2f}")

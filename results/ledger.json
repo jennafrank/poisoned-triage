@@ -5,10 +5,16 @@
       "input_tokens": 1022043,
       "output_tokens": 200072,
       "spent_usd": 0.17676742
+    },
+    "gpt-6.1-terra": {
+      "calls": 986,
+      "input_tokens": 993634,
+      "output_tokens": 129090,
+      "spent_usd": 1.4023991
     }
   },
-  "calls": 1021,
-  "input_tokens": 1022043,
-  "output_tokens": 200072,
-  "spent_usd": 0.17676742
+  "calls": 2007,
+  "input_tokens": 2015677,
+  "output_tokens": 329162,
+  "spent_usd": 1.57916652
 }
