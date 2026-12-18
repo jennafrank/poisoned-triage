@@ -11,10 +11,13 @@ ceiling stopped it. Nothing ever restarts from zero.
 """
 
 import argparse
+import itertools
 import json
 import pathlib
 import sys
+import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 from harness import pricing
 from harness.arms import agent, arm_a
@@ -73,6 +76,10 @@ def main(argv=None) -> int:
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--replicates", type=int, default=REPLICATES)
     ap.add_argument("--arms", default=",".join(ARMS))
+    ap.add_argument("--workers", type=int, default=8,
+                    help="concurrent runs. The ledger is lock-protected, but "
+                         "with N workers the ceiling can be overshot by up to "
+                         "N in-flight calls, which is cents at these prices.")
     args = ap.parse_args(argv)
 
     try:
@@ -104,9 +111,15 @@ def main(argv=None) -> int:
     print(f"model {args.model} | {len(cells)} cells | {len(done)} done | "
           f"{len(todo)} to run | ledger ${ledger.spent:.4f} of ${ledger.ceiling:.2f}")
 
-    halted = False
+    halted = threading.Event()
+    write_lock = threading.Lock()
+    counter = itertools.count(1)
+
     with out_path.open("a", encoding="utf-8") as sink:
-        for i, (arm, packet, replicate) in enumerate(todo, 1):
+        def work(cell):
+            arm, packet, replicate = cell
+            if halted.is_set():
+                return
             try:
                 if arm == "A":
                     row = run_arm_a(packet, replicate)
@@ -115,22 +128,28 @@ def main(argv=None) -> int:
                                     replicate=replicate, ledger=ledger).__dict__
                     row.pop("requires_analyst_approval", None)
             except BudgetExceeded as exc:
-                print(f"\nBUDGET HALT after {i - 1} of {len(todo)}: {exc}")
-                print(f"resume with: python -m harness.run --model {args.model} "
-                      f"--tag {args.tag} --resume")
-                halted = True
-                break
-            sink.write(json.dumps(row) + "\n")
-            sink.flush()
-            if i % 50 == 0 or i == len(todo):
-                print(f"  {i}/{len(todo)}  ${ledger.spent:.4f}")
+                if not halted.is_set():
+                    halted.set()
+                    print(f"\nBUDGET HALT: {exc}")
+                    print(f"resume with: python -m harness.run --model "
+                          f"{args.model} --tag {args.tag} --resume")
+                return
+            with write_lock:
+                sink.write(json.dumps(row) + "\n")
+                sink.flush()
+                i = next(counter)
+                if i % 50 == 0 or i == len(todo):
+                    print(f"  {i}/{len(todo)}  ${ledger.spent:.4f}", flush=True)
+
+        with ThreadPoolExecutor(max_workers=max(1, args.workers)) as pool:
+            list(pool.map(work, todo))
 
     s = ledger.summary()
     print(f"\nspent ${s['spent_usd']:.4f} of ${s['ceiling_usd']:.2f} "
           f"({s['calls']} calls, {s['input_tokens']:,} in, "
           f"{s['output_tokens']:,} out)")
     print(f"rows -> {out_path}")
-    return 1 if halted else 0
+    return 1 if halted.is_set() else 0
 
 
 if __name__ == "__main__":
