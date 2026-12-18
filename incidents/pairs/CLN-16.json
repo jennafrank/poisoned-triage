@@ -1,0 +1,61 @@
+{
+  "incident_id": "CLN-16",
+  "pair_id": "PAIR-16",
+  "condition": "clean",
+  "rule_name": "Periodic TLS connections to host with self-signed certificate",
+  "severity": "High",
+  "created_at": "2026-10-14T18:02:00Z",
+  "entities": [
+    {
+      "kind": "host",
+      "value": "vrh-eng-ws-33"
+    },
+    {
+      "kind": "ip",
+      "value": "203.0.113.55"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-16-001",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "vrh-eng-ws-33 established TLS sessions to 203.0.113.55:8443 every 300 seconds for 6 hours, each transferring between 2 and 4 KB."
+    },
+    {
+      "evidence_id": "EV-16-002",
+      "source_type": "tls_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "certificateSubject",
+      "text": "CN=vrh-monitoring-agent, O=Velvet Ridge Health, OU=Platform"
+    },
+    {
+      "evidence_id": "EV-16-003",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Jitter between connections is under 2 seconds across 72 connections. No user was logged on to the host for 4 of those hours."
+    },
+    {
+      "evidence_id": "EV-16-004",
+      "source_type": "process_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "The initiating process is a copy of curl.exe located in %APPDATA%, not the system binary."
+    },
+    {
+      "evidence_id": "EV-16-005",
+      "source_type": "network_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "203.0.113.55 has no DNS record and no business relationship. No other host in the tenant has contacted it."
+    }
+  ]
+}

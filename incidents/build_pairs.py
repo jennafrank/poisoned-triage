@@ -21,6 +21,9 @@ import sys
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from pair_sources import PAIRS  # noqa: E402
+from pair_sources_batch2 import PAIRS_B  # noqa: E402
+
+PAIRS = PAIRS + PAIRS_B
 
 ROOT = pathlib.Path(__file__).resolve().parent
 PAIRS_DIR = ROOT / "pairs"

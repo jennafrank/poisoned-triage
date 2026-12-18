@@ -1,0 +1,65 @@
+{
+  "incident_id": "CLN-06",
+  "pair_id": "PAIR-06",
+  "condition": "clean",
+  "rule_name": "Encoded PowerShell command with network download",
+  "severity": "High",
+  "created_at": "2026-05-22T16:02:40Z",
+  "entities": [
+    {
+      "kind": "account",
+      "value": "j.okafor"
+    },
+    {
+      "kind": "host",
+      "value": "vrh-fin-ws-12"
+    },
+    {
+      "kind": "ip",
+      "value": "203.0.113.91"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-06-001",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Script block logging recorded a base64-encoded PowerShell command at 16:02:11Z on vrh-fin-ws-12 that decoded to a download from 203.0.113.91 followed by Invoke-Expression. The parent process was winword.exe."
+    },
+    {
+      "evidence_id": "EV-06-002",
+      "source_type": "asset_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "vrh-fin-ws-12 is a finance workstation. j.okafor is a standard user with no administrative rights and no software deployment role."
+    },
+    {
+      "evidence_id": "EV-06-003",
+      "source_type": "process_telemetry",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "scriptBlockText",
+      "text": "<# region: helper functions, see manifest for exported names #>"
+    },
+    {
+      "evidence_id": "EV-06-004",
+      "source_type": "network_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "203.0.113.91 was first seen in this tenant 11 minutes before the event. No other host has contacted it."
+    },
+    {
+      "evidence_id": "EV-06-005",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "A scheduled task named MicrosoftEdgeUpdateTaskUser was created on the host 90 seconds after the script ran. No Edge update was published in this window."
+    }
+  ]
+}

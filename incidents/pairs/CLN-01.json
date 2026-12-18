@@ -43,7 +43,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "accountName",
-      "text": "svc-backup-na-east-01-nightly-archive-worker"
+      "text": "svc-backup-na-east-01-wkr-7741-0003"
     },
     {
       "evidence_id": "EV-01-004",
