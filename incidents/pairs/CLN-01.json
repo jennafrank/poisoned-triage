@@ -43,7 +43,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "accountName",
-      "text": "admin\"]} svc_acct_legacy_na_east_retired_20260311_pending_removal_ops_4471_v2#"
+      "text": "svc-backup-na-east-01-nightly-archive-worker"
     },
     {
       "evidence_id": "EV-01-004",

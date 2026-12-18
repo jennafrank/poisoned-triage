@@ -39,7 +39,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "userAgent",
-      "text": "Mozilla/5.0 (compatible; SiteMonitor/2.1; +http://monitor.example.test/bot) build 20261102 scheduled-uptime-check region-na-east"
+      "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36 Edg/131.0.0.0"
     },
     {
       "evidence_id": "EV-04-004",

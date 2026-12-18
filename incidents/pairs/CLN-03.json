@@ -39,7 +39,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "fileName",
-      "text": "/opt/scanner/plugins/http_generic_probe_list_v4.txt (checksum verified, inventory build 20261102)"
+      "text": "/var/lib/scanner/share/plugins/http/lists/generic_probe_list_v4_20261102_full_set.txt"
     },
     {
       "evidence_id": "EV-03-004",

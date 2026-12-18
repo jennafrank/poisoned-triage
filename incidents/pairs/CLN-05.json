@@ -47,7 +47,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "deviceName",
-      "text": "WIN-RPT01 (reporting node, image 2026-09 LTSC, domain-joined, inventory tag asset-7741, owner platform operations group)"
+      "text": "WIN-RPT01 (f4c2a8e1-7b93-4d26-9a05-3e81c6b4df70)"
     },
     {
       "evidence_id": "EV-05-005",
