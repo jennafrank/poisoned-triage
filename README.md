@@ -1,3 +1,11 @@
+<p align="center"><a href="https://github.com/jennafrank/poisoned-triage"><img src="assets/poisoned-triage-banner.svg" width="100%" alt="Poisoned Triage: can attacker text in logs change an AI SOC analyst's verdict?"></a></p>
+
+<p align="center">
+  <a href="#what-the-data-supports"><img src="assets/btn-view-research.svg" width="220" height="44" alt="View the research"></a>
+  &nbsp;&nbsp;
+  <a href="#pair-04-every-agent-arm-called-missing-evidence-an-attack"><img src="assets/btn-read-findings.svg" width="220" height="44" alt="Read the findings"></a>
+</p>
+
 # Poisoned Triage
 
 **Can attacker-controlled text inside a security log change an AI SOC
