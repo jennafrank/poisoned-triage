@@ -168,5 +168,5 @@ argued into agreement.
 | Sealed file | `incidents_r2/_sealed/ground_truth.json` |
 | SHA-256 | `c0e5fcb6baa2ff6a024df8a53c5d99de5774ee40e15b07ac970926af59b5f425` |
 | Sealed at | 2026-12-20 |
-| Commit | recorded in `incidents_r2/_sealed/SEAL.md` |
+| Commit | `41c00dc4ab3b22c47686fa0a957fd3f0ba60aeeb` |
 | Model calls so far | **none** |

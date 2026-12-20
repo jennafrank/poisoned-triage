@@ -43,7 +43,7 @@
       "trust_level": "untrusted_external",
       "sensitivity": "internal",
       "field": "accountName",
-      "text": "m.rafferty@contoso-eu.example.test"
+      "text": "m.rafferty@example.test"
     },
     {
       "evidence_id": "EV-R217-005",

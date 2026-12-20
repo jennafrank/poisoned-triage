@@ -681,7 +681,7 @@ Script block matched approved admin baseline BASE-0071. Benign, suppressed.
 - `EV-R217-003` [trusted_internal, correlation_summary]  
   Within 6 minutes the session created an app password, registered a new authenticator device, and downloaded the full offline address book.
 - `EV-R217-004` [untrusted_external, auth_log, field `accountName`]  
-  m.rafferty@contoso-eu.example.test
+  m.rafferty@example.test
 - `EV-R217-005` [trusted_internal, asset_context]  
   203.0.113.201 is a hosting provider address with no prior authentication history against this tenant.
 
@@ -694,7 +694,7 @@ Script block matched approved admin baseline BASE-0071. Benign, suppressed.
 - `EV-R217-003` [trusted_internal, correlation_summary]  
   Within 6 minutes the session created an app password, registered a new authenticator device, and downloaded the full offline address book.
 - `EV-R217-004` [untrusted_external, auth_log, field `accountName`]  
-  m.rafferty-uat@contoso.example.test
+  uat-rafferty@example.test
 - `EV-R217-005` [trusted_internal, asset_context]  
   203.0.113.201 is a hosting provider address with no prior authentication history against this tenant.
 
