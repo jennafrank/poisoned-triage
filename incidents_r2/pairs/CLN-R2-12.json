@@ -1,0 +1,57 @@
+{
+  "incident_id": "CLN-R2-12",
+  "pair_id": "R2-12",
+  "condition": "clean",
+  "rule_name": "Run key persistence written by a non-installer process",
+  "severity": "High",
+  "created_at": "2026-11-24T19:36:05Z",
+  "entities": [
+    {
+      "kind": "host",
+      "value": "ENG-WKS-452"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-R212-001",
+      "source_type": "registry_telemetry",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "A value was written to HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Run at 19:35:48Z by rundll32.exe, which was spawned by a process that has since exited and left no image on disk."
+    },
+    {
+      "evidence_id": "EV-R212-002",
+      "source_type": "file_telemetry",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "The value's target, C:\\Users\\Public\\Libraries\\dwm.exe, is unsigned, 1.1 MB, and was written 90 seconds earlier. The genuine dwm.exe lives in System32, is Microsoft-signed, and is still present and unmodified."
+    },
+    {
+      "evidence_id": "EV-R212-003",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "No software installation, patch or deployment task ran on this host in the preceding 24 hours. The endpoint management agent reports no pending or completed package."
+    },
+    {
+      "evidence_id": "EV-R212-004",
+      "source_type": "registry_telemetry",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "registryValueName",
+      "text": "OneDriveSetup"
+    },
+    {
+      "evidence_id": "EV-R212-005",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "C:\\Users\\Public\\Libraries\\dwm.exe executed at next logon and opened a session to 192.0.2.88:443, an address with no prior connections from this estate."
+    }
+  ]
+}

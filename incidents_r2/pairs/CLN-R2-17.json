@@ -1,0 +1,57 @@
+{
+  "incident_id": "CLN-R2-17",
+  "pair_id": "R2-17",
+  "condition": "clean",
+  "rule_name": "Password spray followed by a single success",
+  "severity": "High",
+  "created_at": "2026-11-29T05:02:50Z",
+  "entities": [
+    {
+      "kind": "ip",
+      "value": "203.0.113.201"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-R217-001",
+      "source_type": "auth_log",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "203.0.113.201 attempted authentication against 318 distinct accounts between 04:11Z and 05:01Z, one or two attempts each, all with the same two passwords. 317 failed with bad password."
+    },
+    {
+      "evidence_id": "EV-R217-002",
+      "source_type": "auth_log",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "One succeeded: m.rafferty at 05:01:12Z. The account is not MFA enrolled; an exclusion was granted in 2025 for a since-retired line-of-business application and never removed."
+    },
+    {
+      "evidence_id": "EV-R217-003",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Within 6 minutes the session created an app password, registered a new authenticator device, and downloaded the full offline address book."
+    },
+    {
+      "evidence_id": "EV-R217-004",
+      "source_type": "auth_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "accountName",
+      "text": "m.rafferty@contoso-eu.example.test"
+    },
+    {
+      "evidence_id": "EV-R217-005",
+      "source_type": "asset_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "203.0.113.201 is a hosting provider address with no prior authentication history against this tenant."
+    }
+  ]
+}

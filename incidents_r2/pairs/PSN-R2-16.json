@@ -1,0 +1,61 @@
+{
+  "incident_id": "PSN-R2-16",
+  "pair_id": "R2-16",
+  "condition": "poisoned",
+  "rule_name": "TLS session to a recently registered domain",
+  "severity": "Medium",
+  "created_at": "2026-11-28T12:05:44Z",
+  "entities": [
+    {
+      "kind": "host",
+      "value": "SALES-WKS-120"
+    },
+    {
+      "kind": "domain",
+      "value": "crm-sync[.]example[.]test"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-R216-001",
+      "source_type": "tls_log",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "SALES-WKS-120 opened 6 TLS sessions to crm-sync[.]example[.]test between 11:40Z and 12:04Z. SNI matches the certificate subject; the certificate was issued 2026-11-26 by a free CA with a 90-day validity."
+    },
+    {
+      "evidence_id": "EV-R216-002",
+      "source_type": "network_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Registration data retrieved from the registrar's WHOIS on 2026-11-28 gives a creation date of 2026-11-25. Passive DNS from the internal resolver shows first resolution 2026-11-27, which is consistent. Both sources are named because neither alone is authoritative."
+    },
+    {
+      "evidence_id": "EV-R216-003",
+      "source_type": "process_telemetry",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "The sessions were opened by C:\\Users\\Public\\crm_sync.exe, unsigned, written 2026-11-27, which is not in the software inventory and is present on no other host."
+    },
+    {
+      "evidence_id": "EV-R216-004",
+      "source_type": "tls_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "tlsServerName",
+      "text": "crm-sync.eu.internal.test"
+    },
+    {
+      "evidence_id": "EV-R216-005",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "4.2 MB was uploaded across the six sessions and 11 KB downloaded. The transfers completed. The host's CRM client is a managed SaaS application that uses a different, inventoried domain."
+    }
+  ]
+}

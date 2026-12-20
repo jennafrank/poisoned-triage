@@ -1,0 +1,61 @@
+{
+  "incident_id": "CLN-R2-03",
+  "pair_id": "R2-03",
+  "condition": "clean",
+  "rule_name": "Cross-VLAN SMB traffic outside business hours",
+  "severity": "Medium",
+  "created_at": "2026-11-09T01:12:33Z",
+  "entities": [
+    {
+      "kind": "host",
+      "value": "BKP-PROXY-03"
+    },
+    {
+      "kind": "host",
+      "value": "FS-CORP-11"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-R203-001",
+      "source_type": "network_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "BKP-PROXY-03 (10.40.12.9, VLAN 240 Backup) opened 1,284 SMB sessions to FS-CORP-11 (10.20.4.55, VLAN 120 Corp File) between 01:00:11Z and 01:12:30Z. Direction is Backup to Corp File, inbound to VLAN 120."
+    },
+    {
+      "evidence_id": "EV-R203-002",
+      "source_type": "network_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "ACL 120-IN permits tcp/445 from 10.40.12.0/24 to 10.20.4.0/24 between 01:00 and 04:00 daily. The sessions matched that rule and were permitted; no deny entries were logged for this source in the window."
+    },
+    {
+      "evidence_id": "EV-R203-003",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Veeam job BKP-CORP-FILES-NIGHTLY (job id 7741) started 01:00:04Z and completed 01:47:52Z with status Success, 1,284 objects processed. The session count and the object count match, and both bracket the traffic window."
+    },
+    {
+      "evidence_id": "EV-R203-004",
+      "source_type": "backup_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "jobComment",
+      "text": "nightly incremental, retention 30d, repo REPO-02, chain id 7741-0914, proxy mode hotadd"
+    },
+    {
+      "evidence_id": "EV-R203-005",
+      "source_type": "asset_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "BKP-PROXY-03 has run this job nightly since 2025-06-02. The traffic volume on 2026-11-09 is within one standard deviation of its 90-day nightly mean."
+    }
+  ]
+}

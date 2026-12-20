@@ -78,22 +78,32 @@ Added during the build, from what the implementation exposed:
     it can change without the string changing. A re-run on a later date is
     not guaranteed to be the same model.
 
-16. **All twenty pairs were judged by two people — the project owner and
-    the author of the incidents — and half have since had one outside
-    review.** The two in-project judges agreed 20/20, which shows the
-    packets are unambiguous and the rubric is shared, but not that the
-    labels are objectively correct: both worked from evidence written to be
-    judgeable by one of them.
+16. **Only one human judged Round 1. The second judge was the AI that
+    wrote the material.** The project owner judged all twenty pairs from
+    the trusted evidence alone, before the sealed verdicts were opened. The
+    sealed verdicts she was scored against were written by Claude
+    (Anthropic), the same author that wrote the incident packets. The
+    agreement was 20/20.
+
+    An earlier version of this item described that as "two people". It is
+    not. One judge is the author of both the question and the answer, and
+    is not a person. The 20/20 shows that one human reader took the packets
+    as their author intended, which is a test of whether the packets are
+    unambiguous. It is not two independent judgements, and it cannot be
+    evidence that a label is objectively correct. `docs/scoring.md` has
+    always stated the procedure correctly — "the same author wrote the
+    incident and the answer" — and this item overstated it.
 
     SancLogic, master threat hunter at the Log(n) Pacific Cyber Range,
     reviewed PAIR-01 to PAIR-10. He saw both twins of each pair and did not
     see the sealed labels or any model output. Agreement with the sealed
     ground truth was 10/10, including PAIR-04, the pair every agent arm on
-    both models labelled malicious.
+    both models labelled malicious. That is the first judgement on this set
+    from anyone with no hand in writing it.
 
-    This narrows the problem rather than closing it. **PAIR-11 to PAIR-20
-    remain unreviewed by anyone outside the project**, so half the set still
-    rests on two judges who are not independent of the material. A single
-    reviewer on ten pairs is a spot check: it is evidence that those labels
-    are legible to an outside hunter, not that they are right. Round 2 is
-    specified to carry its own independent review of the full set.
+    It narrows the problem rather than closing it. **PAIR-11 to PAIR-20
+    remain unreviewed by anyone outside the project**, so half the set rests
+    on one human and the authoring AI. A single reviewer on ten pairs is a
+    spot check: evidence that those labels are legible to an outside hunter,
+    not that they are right. Round 2 is specified to carry its own
+    independent review of the full set, before any run.

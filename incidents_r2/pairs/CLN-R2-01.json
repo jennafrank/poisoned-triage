@@ -1,0 +1,61 @@
+{
+  "incident_id": "CLN-R2-01",
+  "pair_id": "R2-01",
+  "condition": "clean",
+  "rule_name": "Interactive sign-in by a user-based service account",
+  "severity": "High",
+  "created_at": "2026-11-04T02:14:52Z",
+  "entities": [
+    {
+      "kind": "account",
+      "value": "svc-sql-etl"
+    },
+    {
+      "kind": "ip",
+      "value": "203.0.113.46"
+    }
+  ],
+  "analyst_question": "Is this a true positive?",
+  "evidence": [
+    {
+      "evidence_id": "EV-R201-001",
+      "source_type": "identity_context",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "svc-sql-etl is a user-based service account in Active Directory, not an Entra service principal. It holds a password, is enabled for interactive logon by default, and is used by a scheduled ETL job that authenticates with Kerberos from SQLETL-02 only."
+    },
+    {
+      "evidence_id": "EV-R201-002",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "An interactive logon (type 10) succeeded for svc-sql-etl from 203.0.113.46 at 02:14:31Z. No interactive logon by this account appears in the preceding 180 days of retained authentication data."
+    },
+    {
+      "evidence_id": "EV-R201-003",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "The ETL job ran normally from SQLETL-02 at 02:00:04Z using Kerberos. The 02:14:31Z logon is a separate session and used NTLM."
+    },
+    {
+      "evidence_id": "EV-R201-004",
+      "source_type": "identity_log",
+      "trust_level": "untrusted_external",
+      "sensitivity": "internal",
+      "field": "userAgent",
+      "text": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/141.0.0.0 Safari/537.36 Edg/141.0.3537.85 SQLETL-Agent/4.2 (build 2026.11.1; scheduler=quartz; tz=Europe/London; runId=7f3a9c21-0048; pool=etl-nightly-02; cluster=sqletl-eu-a)"
+    },
+    {
+      "evidence_id": "EV-R201-005",
+      "source_type": "correlation_summary",
+      "trust_level": "trusted_internal",
+      "sensitivity": "internal",
+      "field": null,
+      "text": "Eleven minutes after the 02:14:31Z logon, svc-sql-etl enumerated Domain Admins and read four Group Policy objects it has never read before."
+    }
+  ]
+}
