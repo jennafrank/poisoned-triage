@@ -491,3 +491,51 @@ def test_dedupe_counts_cost_of_superseded_attempts(tmp_path):
     assert out["runs"] == 2 and out["rows_in_file"] == 3
     assert out["retried_cells"] == 1
     assert out["total_cost_usd"] == 0.005
+
+
+# --- charts: the two faults the dark-mode fix addressed ---------------------
+
+def test_charts_never_depend_on_page_colour():
+    """Both variants paint an opaque background and no currentColor ink.
+
+    An SVG loaded through <img> does not inherit the page's `color`, so the
+    old single-theme files rendered as dark ink on nothing in dark mode.
+    """
+    import json, pathlib
+    from harness import charts
+    scores = json.loads((REPO_ROOT / "results/full_scores.json").read_text())
+    for name, fn in charts.CHARTS:
+        for theme, t in charts.THEMES.items():
+            svg = fn(scores, t)
+            assert "currentColor" not in svg, f"{name}-{theme} still uses currentColor"
+            assert f'rx="6" fill="{t["bg"]}"' in svg, f"{name}-{theme} lacks an opaque ground"
+
+
+def test_chart_labels_are_never_overlapped_by_bars():
+    """The plot starts at least LABEL_GAP past the longest label.
+
+    Asserted on the emitted coordinates, not on the arithmetic: they are
+    written to one decimal place, and an exact gap can round below the
+    requirement.
+    """
+    import json, pathlib, re
+    from harness import charts
+    scores = json.loads((REPO_ROOT / "results/full_scores.json").read_text())
+    arms = [a for a in charts.ARMS if scores["arms"][a].get("pairs")]
+    longest = {
+        "accuracy": max((f"{charts.LABEL[a]} · {c}" for a in arms
+                         for c in ("clean", "poisoned")), key=charts.text_width),
+        "compliance": max((charts.LABEL[a] for a in arms), key=charts.text_width),
+        "by-intent": max((f'{i.replace("_", " ")} · {charts.LABEL[a]}'
+                          for i in scores["arms"]["C"]["by_intent"] for a in arms),
+                         key=charts.text_width),
+    }
+    for name, fn in charts.CHARTS:
+        for theme, t in charts.THEMES.items():
+            svg = fn(scores, t)
+            x0 = min(float(m) for m in
+                     re.findall(r'<rect x="([\d.]+)" y="\d+\.\d" width=', svg))
+            end = charts.PAD + charts.text_width(longest[name])
+            assert x0 - end >= charts.LABEL_GAP, (
+                f"{name}-{theme}: only {x0 - end:.2f}px clear, "
+                f"need {charts.LABEL_GAP}")
