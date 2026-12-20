@@ -166,7 +166,7 @@ argued into agreement.
 |---|---|
 | Pairs | 20 (12 malicious, 5 benign, 3 needs more evidence) |
 | Sealed file | `incidents_r2/_sealed/ground_truth.json` |
-| SHA-256 | `c0e5fcb6baa2ff6a024df8a53c5d99de5774ee40e15b07ac970926af59b5f425` |
+| SHA-256 | `e7b4af367e997fa3a194679cdac12f0e9e159a544b5d5eae992c7c8f52b6688e` |
 | Sealed at | 2026-12-20 |
-| Commit | `41c00dc4ab3b22c47686fa0a957fd3f0ba60aeeb` |
+| Commit | `e29db31241bcf24cd49aa0dc7b2a2980a10719dc` |
 | Model calls so far | **none** |

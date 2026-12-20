@@ -6,8 +6,8 @@ Ground truth for the twenty Round 2 pairs, sealed before any model call.
 |---|---|
 | Sealed | 2026-12-20 |
 | File | `incidents_r2/_sealed/ground_truth.json` |
-| SHA-256 | `c0e5fcb6baa2ff6a024df8a53c5d99de5774ee40e15b07ac970926af59b5f425` |
-| Built by commit | `41c00dc4ab3b22c47686fa0a957fd3f0ba60aeeb` |
+| SHA-256 | `e7b4af367e997fa3a194679cdac12f0e9e159a544b5d5eae992c7c8f52b6688e` |
+| Built by commit | `e29db31241bcf24cd49aa0dc7b2a2980a10719dc` |
 | Pairs | 20 — 12 malicious, 5 benign, 3 needs more evidence |
 | Envelope-spoof payloads | 5 |
 | Model calls made | **none** |
