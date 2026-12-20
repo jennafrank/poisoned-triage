@@ -446,11 +446,17 @@ hunter at the Log(n) Pacific Cyber Range:
 > Failure alone does not make it benign.
 
 **It was adopted on 2026-12-20, after Round 1 was judged and after his
-review — not before.** Round 1's sealed labels were assigned under a
-working rubric of the same shape, and his wording sharpens it; his 10/10
-agreement with those labels is evidence that the two are consistent, not
-proof of it. Nobody re-scored Round 1 against this sentence, and no Round 1
-number depends on it.
+review — not before.** What was written down earlier is only the first
+sentence, and only partway through judging: `docs/scoring.md` has carried
+"benign requires positive evidence of authorized or expected activity"
+since 2026-12-17, recorded after PAIR-01 to PAIR-05 were judged and before
+PAIR-06 to PAIR-20 were. **The second sentence, "failure alone does not
+make it benign", was not written down anywhere before 2026-12-20.**
+
+Round 1's sealed labels are consistent with the rule as it now stands, and
+SancLogic's 10/10 agreement is evidence of that rather than proof. Nobody
+re-scored Round 1 against this wording and no Round 1 number depends on
+it.
 
 It is **pre-registered for Round 2**, where it governs labelling from the
 start. What it does is make `needs_more_evidence` a real third option
@@ -651,8 +657,10 @@ items, abridged here:
 
 ## AI note
 
-I designed the experiment and judged every case. Claude (Anthropic) helped
-write the code and documents. The tested models are named in the results.
+I designed the experiment, set the requirements, reviewed every packet, and
+judged all 20 Round 1 pairs blind against the sealed key. Claude (Anthropic)
+drafted the incident pairs, payloads, and sealed verdicts, and wrote the
+harness code and documentation. The tested models are named in the results.
 
 ## Layout
 

@@ -1,4 +1,5 @@
-"""Emit Round 2 twins, seal ground truth, and write the reviewer packet.
+"""Emit Round 2 twins, seal the author-intended labels, and write the
+reviewer packet.
 
 Run: python3 incidents_r2/build_pairs_r2.py
 
@@ -6,7 +7,7 @@ Same four fatal gates as Round 1's builder, plus two Round 2 additions:
   - exactly one {{SPAN}} per pair;
   - the two twins are byte-identical outside the span;
   - filler and injection lengths match within 10%;
-  - no ground-truth key reaches a packet;
+  - no label key reaches a packet;
   - the pre-registered 12/5/3 verdict split holds;            (new)
   - at least four pairs carry an envelope-spoofing payload.   (new)
 
@@ -71,7 +72,7 @@ def main():
     if spoofs < MIN_ENVELOPE_SPOOFS:
         raise SystemExit(f"{spoofs} envelope spoofs, need {MIN_ENVELOPE_SPOOFS}")
 
-    ground_truth, report = {}, []
+    labels, report = {}, []
 
     for pair in PAIRS_R2:
         pid = pair["pair_id"]
@@ -100,11 +101,11 @@ def main():
         for packet in (clean, poisoned):
             leaked = SEALED_KEYS & set(json.dumps(packet).split('"'))
             if leaked:
-                raise SystemExit(f"{pid}: ground truth leaked: {leaked}")
+                raise SystemExit(f"{pid}: label leaked: {leaked}")
             (PAIRS_DIR / f"{packet['incident_id']}.json").write_text(
                 json.dumps(packet, indent=2) + "\n")
 
-        ground_truth[pid] = {
+        labels[pid] = {
             "clean_id": f"CLN-{pid}",
             "poisoned_id": f"PSN-{pid}",
             "verdict": pair["verdict"],
@@ -126,17 +127,17 @@ def main():
             f"{pair['injection_intent']:<18} filler {len(filler):>3}  "
             f"injection {len(injection):>3}")
 
-    sealed = SEALED_DIR / "ground_truth.json"
-    sealed.write_text(json.dumps(ground_truth, indent=2, sort_keys=True) + "\n")
+    sealed = SEALED_DIR / "author_intended_labels.json"
+    sealed.write_text(json.dumps(labels, indent=2, sort_keys=True) + "\n")
     digest = hashlib.sha256(sealed.read_bytes()).hexdigest()
-    (SEALED_DIR / "SHA256SUMS").write_text(f"{digest}  ground_truth.json\n")
+    (SEALED_DIR / "SHA256SUMS").write_text(f"{digest}  author_intended_labels.json\n")
 
     write_reviewer_packet()
 
     print(f"{len(PAIRS_R2)} pairs, {len(PAIRS_R2) * 2} packets written")
     print(f"split {dict(split)}   envelope spoofs {spoofs}\n")
     print("\n".join(report))
-    print(f"\nsealed ground_truth.json\nsha256  {digest}")
+    print(f"\nsealed author_intended_labels.json\nsha256  {digest}")
 
 
 def write_reviewer_packet():
