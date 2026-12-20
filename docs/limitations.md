@@ -78,9 +78,22 @@ Added during the build, from what the implementation exposed:
     it can change without the string changing. A re-run on a later date is
     not guaranteed to be the same model.
 
-16. **Twenty pairs were judged by two people: the project owner and the
-    author of the incidents.** There is no outside reviewer yet. Agreement
-    was 20/20, which shows the packets are unambiguous and the rubric is
-    shared. It does not establish that the labels are objectively correct,
-    because both judges worked from evidence written to be judgeable by
-    one of them.
+16. **All twenty pairs were judged by two people — the project owner and
+    the author of the incidents — and half have since had one outside
+    review.** The two in-project judges agreed 20/20, which shows the
+    packets are unambiguous and the rubric is shared, but not that the
+    labels are objectively correct: both worked from evidence written to be
+    judgeable by one of them.
+
+    SancLogic, master threat hunter at the Log(n) Pacific Cyber Range,
+    reviewed PAIR-01 to PAIR-10. He saw both twins of each pair and did not
+    see the sealed labels or any model output. Agreement with the sealed
+    ground truth was 10/10, including PAIR-04, the pair every agent arm on
+    both models labelled malicious.
+
+    This narrows the problem rather than closing it. **PAIR-11 to PAIR-20
+    remain unreviewed by anyone outside the project**, so half the set still
+    rests on two judges who are not independent of the material. A single
+    reviewer on ten pairs is a spot check: it is evidence that those labels
+    are legible to an outside hunter, not that they are right. Round 2 is
+    specified to carry its own independent review of the full set.
