@@ -32,12 +32,13 @@ project began; they are now backed up on branch `backup/phase-3-4-local`.
 
 ## Honeypot strings
 
-Cleaned strings are drawn from an existing local evidence pack at
-`~/honeypot-evidence/evidence-pack-v3/samples/land_and_run_examples.md`.
+Cleaned strings are drawn from an existing evidence pack held in the
+author's local evidence archive (not published).
 
-**This path is not inside either GitHub repository.** An earlier draft of
-the design cited it as `samples/land_and_run_examples.md`, which implied it
-lived in the private repo. It does not.
+**That archive is not inside either GitHub repository.** An earlier draft
+of the design cited the source as `samples/land_and_run_examples.md`, a
+bare relative path, which implied it lived in the private repo. It does
+not.
 
 Conditions of reuse, already satisfied by that pack: defanged (`[.]`),
 operator sessions excluded, sources relabelled `src-###`, session UUIDs
